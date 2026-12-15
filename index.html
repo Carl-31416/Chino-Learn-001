@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frases en Chino Mandarín</title>
+  <!-- Importar Noto Sans SC desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reset y variables de color armoniosas */
+    :root {
+      --bg-page: #EFE8D8;        /* Crema cálido de fondo */
+      --bg-card: #FAF7F0;        /* Crema marfil suave para la tarjeta */
+      --border-card: #DFD5C0;    /* Borde sutil arena */
+      --text-hanzi: #181818;     /* Negro profundo para caracteres chinos */
+      --text-pinyin: #A63A2B;    /* Rojo ladrillo armonioso */
+      --text-english: #4A4A48;   /* Gris oscuro cálido para el inglés */
+      --text-muted: #7C7567;     /* Gris topo para contador y detalles */
+      --btn-bg: #FAF7F0;
+      --btn-hover: #E5DEC9;
+      --audio-tint: rgba(166, 58, 43, 0.08);
+      --audio-tint-hover: rgba(166, 58, 43, 0.16);
+      --shadow-card: 0 18px 40px -12px rgba(45, 36, 22, 0.12), 0 4px 12px -2px rgba(45, 36, 22, 0.05);
+      --shadow-btn: 0 4px 12px rgba(45, 36, 22, 0.08);
+      --card-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-hanzi);
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    /* Botón flotante estático: Superior izquierda (Tamaño) */
+    .top-left-floating {
+      position: fixed;
+      top: 1.15rem;
+      left: 1.15rem;
+      display: flex;
+      align-items: center;
+      z-index: 40;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Botón flotante estático: Inferior izquierda (Quitar track) */
+    .bottom-left-floating {
+      position: fixed;
+      bottom: 1.15rem;
+      left: 1.15rem;
+      display: flex;
+      align-items: center;
+      z-index: 40;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Botones flotantes: Superior derecha (Lista y Pantalla completa) */
+    .top-right-floating {
+      position: fixed;
+      top: 1.15rem;
+      right: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 40;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Botón flotante: Derecha central (Toggle Ver / Ocultar controles) */
+    .mid-right-floating {
+      position: fixed;
+      top: 50%;
+      right: 1.15rem;
+      transform: translateY(-50%);
+      z-index: 40;
+      transition: opacity 0.25s ease;
+    }
+
+    .icon-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      height: 40px;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-card);
+      background-color: var(--btn-bg);
+      color: var(--text-hanzi);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: background-color 0.18s ease, transform 0.12s ease, opacity 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-pill-btn.icon-only {
+      width: 40px;
+      padding: 0;
+    }
+
+    .icon-pill-btn:hover {
+      background-color: var(--btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .icon-pill-btn.active {
+      background-color: var(--audio-tint);
+      border-color: rgba(166, 58, 43, 0.4);
+      color: var(--text-pinyin);
+    }
+
+    .icon-pill-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Modo minimalista / marca de agua cuando se ocultan controles */
+    body.controls-hidden .secondary-control {
+      display: none !important;
+    }
+
+    body.controls-hidden .watermark-control {
+      opacity: 0.24;
+      box-shadow: none;
+      transition: opacity 0.25s ease, background-color 0.18s ease;
+    }
+
+    body.controls-hidden .watermark-control:hover,
+    body.controls-hidden .watermark-control:focus-within {
+      opacity: 0.92;
+    }
+
+    /* Contenedor principal que centra el rectángulo y los controles */
+    .app-wrapper {
+      width: 100%;
+      max-width: calc(900px * var(--card-scale));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.35rem;
+      transition: max-width 0.2s ease;
+    }
+
+    /* Rectángulo grande principal */
+    .flashcard {
+      width: 100%;
+      min-height: calc(56vh * var(--card-scale));
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      padding: 3.75rem 2.25rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden; /* <-- agregado */
+      transition: min-height 0.2s ease, padding 0.2s ease;
+    }
+
+    /* Barra superior dentro de la tarjeta (Estado de bloque/pausa) */
+    .card-toolbar {
+      position: absolute;
+      top: 1.15rem;
+      right: 1.4rem;
+      left: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      height: 40px;
+      background-color: var(--btn-bg);
+      border: 1px solid var(--border-card);
+      border-radius: 999px;
+      padding: 0 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-btn);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background-color: transparent;
+      color: var(--text-hanzi);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+
+    .mini-step-btn:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .delete-track-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      height: 40px;
+      padding: 0 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-card);
+      background-color: var(--btn-bg);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .delete-track-btn:hover {
+      background-color: var(--audio-tint);
+      border-color: rgba(166, 58, 43, 0.4);
+      color: var(--text-pinyin);
+      transform: translateY(-1px);
+    }
+
+    .delete-track-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .playback-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-pinyin);
+      background-color: var(--audio-tint);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .playback-badge.visible {
+      opacity: 1;
+    }
+
+    /* Contenedor interno para animar suavemente el cambio de frase */
+    .card-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(1.35rem * var(--card-scale));
+      width: 100%;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .card-content.fade-out {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    /* 1. Símbolos chinos arriba, muy grandes, en color negro */
+    .hanzi {
+      font-size: calc(clamp(4rem, 9vw, 8rem) * var(--card-scale));
+      font-weight: 450;
+      color: var(--text-hanzi);
+      line-height: 1.25;
+      letter-spacing: 0.04em;
+      max-width: 100%; /* <-- agregado */
+      word-break: break-word; /* <-- cambiado de keep-all para no empujar los bordes */
+      user-select: text;
+    }
+
+    /* Botón de audio individual (reproduce 1 bloque monolítico) */
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid rgba(166, 58, 43, 0.28);
+      background-color: var(--audio-tint);
+      color: var(--text-pinyin);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .audio-btn:hover {
+      background-color: var(--audio-tint-hover);
+      border-color: var(--text-pinyin);
+    }
+
+    .audio-btn.speaking {
+      background-color: var(--text-pinyin);
+      color: #FAF7F0;
+      border-color: var(--text-pinyin);
+      animation: pulse-ring 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(166, 58, 43, 0.32); }
+      70% { box-shadow: 0 0 0 10px rgba(166, 58, 43, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(166, 58, 43, 0); }
+    }
+
+    .audio-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* 2. Pinyin en rojo ladrillo con fuente más chica */
+    .pinyin {
+      font-size: calc(clamp(1.35rem, 3.2vw, 2.25rem) * var(--card-scale));
+      font-weight: 600;
+      color: var(--text-pinyin);
+      line-height: 1.4;
+      letter-spacing: 0.015em;
+      user-select: text;
+    }
+
+    .divider {
+      width: 48px;
+      height: 2px;
+      background-color: var(--border-card);
+      border-radius: 2px;
+      margin: -0.25rem 0;
+    }
+
+    /* 3. Traducción al inglés hasta abajo en gris oscuro */
+    .english {
+      font-size: calc(clamp(1.05rem, 2.2vw, 1.5rem) * var(--card-scale));
+      font-weight: 400;
+      color: var(--text-english);
+      line-height: 1.5;
+      max-width: 680px;
+      user-select: text;
+    }
+
+    .audio-status {
+      font-size: 0.8rem;
+      color: var(--text-pinyin);
+      min-height: 1rem;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .audio-status.visible {
+      opacity: 1;
+    }
+
+    /* Barra inferior de controles principales */
+    .controls-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    .transport-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--border-card);
+      background-color: var(--btn-bg);
+      color: var(--text-hanzi);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: background-color 0.18s ease, transform 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--btn-hover);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.play-main {
+      width: 62px;
+      height: 62px;
+      background-color: var(--text-pinyin);
+      color: #FAF7F0;
+      border-color: var(--text-pinyin);
+    }
+
+    .nav-btn.play-main:hover {
+      background-color: #8E3023;
+    }
+
+    .nav-btn.active-toggle {
+      background-color: var(--audio-tint-hover);
+      border-color: var(--text-pinyin);
+      color: var(--text-pinyin);
+    }
+
+    .nav-btn svg {
+      width: 23px;
+      height: 23px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .counter {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      min-width: 64px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Fila de ajustes de reproducción (Bloques, Pausa entre bloques, Velocidad) */
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .setting-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .setting-chip select {
+      appearance: none;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-card);
+      color: var(--text-hanzi);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .setting-chip select:focus {
+      border-color: var(--text-pinyin);
+    }
+
+    .speed-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-card);
+      border-radius: 999px;
+      padding: 0.15rem 0.4rem;
+      color: var(--text-hanzi);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-sep {
+      width: 1px;
+      height: 18px;
+      background-color: var(--border-card);
+    }
+
+    /* Panel lateral desplegable con la lista de frases */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(24, 24, 24, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 50;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .phrase-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(380px, 90vw);
+      background-color: var(--bg-card);
+      border-left: 1px solid var(--border-card);
+      box-shadow: -12px 0 32px rgba(45, 36, 22, 0.15);
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phrase-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 1.15rem 1.25rem;
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-hanzi);
+    }
+
+    .drawer-list {
+      overflow-y: auto;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1;
+    }
+
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .drawer-item:hover {
+      background-color: var(--bg-page);
+    }
+
+    .drawer-item.active {
+      background-color: var(--audio-tint);
+      border-color: rgba(166, 58, 43, 0.35);
+    }
+
+    .drawer-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 24px;
+    }
+
+    .drawer-texts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .drawer-zh {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-hanzi);
+    }
+
+    .drawer-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .drawer-sub span {
+      color: var(--text-pinyin);
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 4.25rem 1rem 4.25rem;
+      }
+
+      .flashcard {
+        min-height: 52vh;
+        padding: 3.5rem 1.25rem 2rem;
+        border-radius: 22px;
+      }
+
+      .settings-row {
+        border-radius: 18px;
+        padding: 0.65rem 0.85rem;
+      }
+
+      .chip-sep {
+        display: none;
+      }
+
+      .bottom-left-floating {
+        bottom: 1rem;
+        left: 1rem;
+      }
+
+      .mid-right-floating {
+        top: auto;
+        bottom: 1rem;
+        right: 1rem;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Superior izquierda estático: Control de tamaño del rectángulo central -->
+  <div class="top-left-floating watermark-control">
+    <div class="zoom-group secondary-control" title="Ajustar tamaño de tarjeta">
+      <span></span>
+      <button type="button" class="mini-step-btn" id="size-dec-btn" aria-label="Reducir tamaño">−</button>
+      <span id="size-label">100%</span>
+      <button type="button" class="mini-step-btn" id="size-inc-btn" aria-label="Aumentar tamaño">+</button>
+    </div>
+  </div>
+
+  <!-- Inferior izquierda estático: Botón para quitar el track actual -->
+  <div class="bottom-left-floating watermark-control">
+    <button type="button" class="delete-track-btn secondary-control" id="delete-track-btn" title="Eliminar este track de la lista actual [Tecla Supr]" aria-label="Eliminar track actual">
+      <svg viewBox="0 0 24 24">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+      </svg>
+      <span>Quitar</span>
+    </button>
+  </div>
+
+  <!-- Superior derecha: Lista de frases y Pantalla completa -->
+  <div class="top-right-floating watermark-control">
+    <button type="button" class="icon-pill-btn secondary-control" id="list-btn" title="Ver lista de todas las frases">
+      <svg viewBox="0 0 24 24">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+      </svg>
+      <span>Frases</span>
+    </button>
+
+    <button type="button" class="icon-pill-btn icon-only secondary-control" id="fullscreen-btn" title="Expandir / Reducir pantalla completa" aria-label="Pantalla completa">
+      <svg id="fs-icon" viewBox="0 0 24 24">
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <polyline points="9 21 3 21 3 15"></polyline>
+        <line x1="21" y1="3" x2="14" y2="10"></line>
+        <line x1="3" y1="21" x2="10" y2="14"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Derecha central: Toggle para ver / ocultar controles -->
+  <div class="mid-right-floating watermark-control">
+    <button type="button" class="icon-pill-btn icon-only" id="toggle-ui-btn" title="Ocultar / Mostrar controles" aria-label="Ocultar o mostrar controles">
+      <svg id="eye-icon" viewBox="0 0 24 24">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <main class="app-wrapper">
+    <!-- Rectángulo principal de la tarjeta -->
+    <section class="flashcard" id="flashcard" aria-live="polite">
+      <div class="card-toolbar">
+        <!-- Indicador de progreso de bloque y pausa entre bloques -->
+        <div class="playback-badge" id="playback-badge">Bloque 1 / 1</div>
+      </div>
+
+      <div class="card-content" id="card-content">
+        <div class="hanzi" id="hanzi"></div>
+
+        <button type="button" class="audio-btn secondary-control" id="speak-btn" aria-label="Escuchar bloque completo" title="Escuchar bloque (Chino → Inglés → Chino x2) [Tecla R]">
+          <svg viewBox="0 0 24 24">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span id="speak-label">Escuchar bloque</span>
+        </button>
+
+        <div class="pinyin" id="pinyin"></div>
+        <div class="divider" aria-hidden="true"></div>
+        <div class="english" id="english"></div>
+        <div class="audio-status" id="audio-status" role="status"></div>
+      </div>
+    </section>
+
+    <!-- Controles inferiores -->
+    <div class="controls-dock">
+      <!-- Fila 1: Random, Anterior, Play/Pausa continuo, Siguiente, Contador -->
+      <nav class="transport-row" aria-label="Controles de reproducción">
+        <button type="button" class="nav-btn secondary-control" id="random-btn" title="Modo aleatorio (Random)" aria-label="Modo aleatorio">
+          <svg viewBox="0 0 24 24">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="nav-btn secondary-control" id="prev-btn" aria-label="Pista anterior" title="Anterior (Flecha izquierda)">
+          <svg viewBox="0 0 24 24">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <button type="button" class="nav-btn play-main watermark-control" id="play-pause-btn" aria-label="Reproducir o pausar secuencia" title="Play / Pausa continuo (Espacio)">
+          <svg id="play-pause-icon" viewBox="0 0 24 24">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
+
+        <button type="button" class="nav-btn watermark-control" id="next-btn" aria-label="Siguiente pista" title="Siguiente (Flecha derecha)">
+          <svg viewBox="0 0 24 24">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="counter secondary-control" id="counter" aria-label="Progreso">1 / 3</div>
+      </nav>
+
+      <!-- Fila 2: Repeticiones de bloque (1-6), Pausa entre bloques (1-6s), Velocidad (0.50x - 1.50x) -->
+      <div class="settings-row secondary-control">
+        <label class="setting-chip" for="repeat-select" title="Veces que se repite el bloque completo (Chino → Inglés → Chino ×2) antes de pasar a la siguiente pista">
+          <span>Repeate:</span>
+          <select id="repeat-select">
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+            <option value="3">3x</option>
+            <option value="4">4x</option>
+            <option value="5">5x</option>
+            <option value="6">6x</option>
+          </select>
+        </label>
+
+        <div class="chip-sep"></div>
+
+        <label class="setting-chip" for="gap-select" title="Segundos de silencio entre bloques completos (dentro del bloque siempre es 0.5s fijo)">
+          <span>Pausas:</span>
+          <select id="gap-select">
+            <option value="1" selected>1s</option>
+            <option value="2">2s</option>
+            <option value="3">3s</option>
+            <option value="4">4s</option>
+            <option value="5">5s</option>
+            <option value="6">6s</option>
+          </select>
+        </label>
+
+        <div class="chip-sep"></div>
+
+        <div class="setting-chip" title="Velocidad de voz (de 0.50x a 1.50x en pasos de 0.05)">
+          <span>Speed:</span>
+          <div class="speed-stepper">
+            <button type="button" class="mini-step-btn" id="speed-dec-btn" aria-label="Disminuir velocidad">−</button>
+            <span id="speed-label">1.00x</span>
+            <button type="button" class="mini-step-btn" id="speed-inc-btn" aria-label="Aumentar velocidad">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Panel lateral de lista de frases -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="phrase-drawer" id="phrase-drawer" aria-label="Lista de frases">
+    <div class="drawer-header">
+      <h2>Lista de frases (<span id="drawer-count">3</span>)</h2>
+      <button type="button" class="icon-pill-btn icon-only" id="close-drawer-btn" aria-label="Cerrar lista">
+        <svg viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-list" id="drawer-list"></div>
+  </aside>
+
+  <script>
+    (function () {
+      // Base de datos de prueba (puedes pegar aquí tus 50 frases con zh/pinyin/en)
+
+      const phrases = [
+// ==========================================
+// TARGET 1 — REORGANIZED DRILLING
+// ==========================================
+
+// Phase 1: Micro words & small chunks (interleaved, no 6x repeats)
+  { zh: "对", pinyin: "duì", en: "Correct / Facing / Toward" },
+  { zh: "不", pinyin: "bù", en: "Not (negation)" },
+  { zh: "起", pinyin: "qǐ", en: "Rise / Bear" },
+  { zh: "对不起", pinyin: "duìbuqǐ", en: "Sorry / Excuse me" },
+  { zh: "来", pinyin: "lái", en: "To come / Arrive" },
+  { zh: "晚", pinyin: "wǎn", en: "Late / Evening" },
+  { zh: "了", pinyin: "le", en: "Completed action / Change of state particle" },
+  { zh: "来晚", pinyin: "lái wǎn", en: "Come late" },
+  { zh: "对不起", pinyin: "duìbuqǐ", en: "Sorry" },
+  { zh: "来晚了", pinyin: "lái wǎn le", en: "Came late" },
+  { zh: "我", pinyin: "wǒ", en: "I / Me" },
+  { zh: "没关系", pinyin: "méi guānxi", en: "It's okay / No problem" },
+  { zh: "来晚", pinyin: "lái wǎn", en: "Come late" },
+  { zh: "不对", pinyin: "bù duì", en: "Incorrect / Wrong" },
+  { zh: "来晚了", pinyin: "lái wǎn le", en: "Came late" },
+  { zh: "真对不起", pinyin: "zhēn duìbuqǐ", en: "Really sorry" },
+  { zh: "我来", pinyin: "wǒ lái", en: "I come" },
+  { zh: "没来晚", pinyin: "méi lái wǎn", en: "Didn't come late" },
+  { zh: "来早了", pinyin: "lái zǎo le", en: "Came early" },
+  { zh: "对不起", pinyin: "duìbuqǐ", en: "Sorry" },
+  { zh: "来晚了", pinyin: "lái wǎn le", en: "Came late" },
+
+// Phase 2: Intermediate & medium chunks (alternating small/medium with slightly larger)
+  { zh: "来晚了", pinyin: "lái wǎn le", en: "Came late" },
+  { zh: "我来晚了", pinyin: "wǒ lái wǎn le", en: "I came late" },
+  { zh: "对不起，我", pinyin: "duìbuqǐ, wǒ", en: "Sorry, I..." },
+  { zh: "他来晚了", pinyin: "tā lái wǎn le", en: "He came late" },
+  { zh: "我来晚了", pinyin: "wǒ lái wǎn le", en: "I came late" },
+  { zh: "今天来晚了", pinyin: "jīntiān lái wǎn le", en: "Came late today" },
+  { zh: "我没来晚", pinyin: "wǒ méi lái wǎn", en: "I didn't come late" },
+  { zh: "对不起，我", pinyin: "duìbuqǐ, wǒ", en: "Sorry, I..." },
+  { zh: "我来晚了吗？", pinyin: "wǒ lái wǎn le ma?", en: "Did I come late?" },
+  { zh: "他来晚了", pinyin: "tā lái wǎn le", en: "He came late" },
+  { zh: "今天来晚了", pinyin: "jīntiān lái wǎn le", en: "Came late today" },
+  { zh: "我来晚了", pinyin: "wǒ lái wǎn le", en: "I came late" },
+  { zh: "对不起，他", pinyin: "duìbuqǐ, tā", en: "Sorry, he..." },
+  { zh: "我来晚了吗？", pinyin: "wǒ lái wǎn le ma?", en: "Did I come late?" },
+  { zh: "我没来晚", pinyin: "wǒ méi lái wǎn", en: "I didn't come late" },
+
+// Phase 3: Full sentence & slightly larger chunks (alternating to lock it in)
+  { zh: "我来晚了", pinyin: "wǒ lái wǎn le", en: "I came late" },
+  { zh: "对不起，我来晚了。", pinyin: "Duìbuqǐ, wǒ lái wǎn le.", en: "Sorry, I'm late." },
+  { zh: "今天来晚了", pinyin: "jīntiān lái wǎn le", en: "Came late today" },
+  { zh: "对不起，我来晚了。", pinyin: "Duìbuqǐ, wǒ lái wǎn le.", en: "Sorry, I'm late." },
+  { zh: "我来晚了吗？", pinyin: "wǒ lái wǎn le ma?", en: "Did I come late?" },
+  { zh: "对不起，我", pinyin: "duìbuqǐ, wǒ", en: "Sorry, I..." },
+  { zh: "对不起，我来晚了。", pinyin: "Duìbuqǐ, wǒ lái wǎn le.", en: "Sorry, I'm late." },
+  { zh: "他来晚了", pinyin: "tā lái wǎn le", en: "He came late" },
+  { zh: "我来晚了", pinyin: "wǒ lái wǎn le", en: "I came late" },
+  { zh: "对不起，我来晚了。", pinyin: "Duìbuqǐ, wǒ lái wǎn le.", en: "Sorry, I'm late." },
+
+
+// ==========================================
+// TARGET 2 — REORGANIZED DRILLING
+// ==========================================
+
+// Phase 1: Micro words & small chunks (interleaved, no 6x repeats)
+  { zh: "这", pinyin: "zhè", en: "This" },
+  { zh: "个", pinyin: "gè", en: "General measure word" },
+  { zh: "怎", pinyin: "zěn", en: "How / What" },
+  { zh: "么", pinyin: "me", en: "Interrogative suffix" },
+  { zh: "这个", pinyin: "zhège", en: "This / This one" },
+  { zh: "怎么", pinyin: "zěnme", en: "How / Why" },
+  { zh: "卖", pinyin: "mài", en: "To sell" },
+  { zh: "多", pinyin: "duō", en: "Many / Much" },
+  { zh: "少", pinyin: "shǎo", en: "Few / Little" },
+  { zh: "钱", pinyin: "qián", en: "Money" },
+  { zh: "怎么卖", pinyin: "zěnme mài", en: "How is it sold" },
+  { zh: "多少", pinyin: "duōshao", en: "How much / How many" },
+  { zh: "多少钱", pinyin: "duōshao qián", en: "How much money" },
+  { zh: "这个", pinyin: "zhège", en: "This one" },
+  { zh: "不卖", pinyin: "bù mài", en: "Not for sale" },
+  { zh: "那个", pinyin: "nàge", en: "That one" },
+  { zh: "怎么买", pinyin: "zěnme mǎi", en: "How to buy" },
+  { zh: "没钱", pinyin: "méi qián", en: "No money" },
+  { zh: "怎么卖", pinyin: "zěnme mài", en: "How is it sold" },
+  { zh: "很多钱", pinyin: "hěn duō qián", en: "A lot of money" },
+  { zh: "多少钱", pinyin: "duōshao qián", en: "How much money" },
+
+// Phase 2: Intermediate & medium chunks (alternating small/medium with slightly larger)
+  { zh: "怎么卖", pinyin: "zěnme mài", en: "How is it sold" },
+  { zh: "这个怎么卖", pinyin: "zhège zěnme mài", en: "How much is this sold for" },
+  { zh: "多少钱", pinyin: "duōshao qián", en: "How much money" },
+  { zh: "这个多少钱", pinyin: "zhège duōshao qián", en: "How much is this" },
+  { zh: "那个怎么卖", pinyin: "nàge zěnme mài", en: "How much is that sold for" },
+  { zh: "卖多少钱", pinyin: "mài duōshao qián", en: "Sells for how much" },
+  { zh: "这个怎么卖", pinyin: "zhège zěnme mài", en: "How much is this sold for" },
+  { zh: "那个多少钱", pinyin: "nàge duōshao qián", en: "How much is that" },
+  { zh: "这个多少钱", pinyin: "zhège duōshao qián", en: "How much is this" },
+  { zh: "卖多少钱", pinyin: "mài duōshao qián", en: "Sells for how much" },
+  { zh: "那个怎么卖", pinyin: "nàge zěnme mài", en: "How much is that sold for" },
+  { zh: "这个怎么卖", pinyin: "zhège zěnme mài", en: "How much is this sold for" },
+  { zh: "这个多少钱", pinyin: "zhège duōshao qián", en: "How much is this" },
+
+// Phase 3: Full sentence & slightly larger chunks (alternating to lock it in)
+  { zh: "这个怎么卖", pinyin: "zhège zěnme mài", en: "How much is this sold for" },
+  { zh: "这个怎么卖？多少钱？", pinyin: "Zhège zěnme mài? Duōshao qián?", en: "How is this sold? How much is it?" },
+  { zh: "这个多少钱", pinyin: "zhège duōshao qián", en: "How much is this" },
+  { zh: "这个怎么卖？多少钱？", pinyin: "Zhège zěnme mài? Duōshao qián?", en: "How is this sold? How much is it?" },
+  { zh: "卖多少钱", pinyin: "mài duōshao qián", en: "Sells for how much" },
+  { zh: "那个怎么卖", pinyin: "nàge zěnme mài", en: "How much is that sold for" },
+  { zh: "这个怎么卖？多少钱？", pinyin: "Zhège zěnme mài? Duōshao qián?", en: "How is this sold? How much is it?" },
+  { zh: "那个多少钱", pinyin: "nàge duōshao qián", en: "How much is that" },
+  { zh: "这个怎么卖", pinyin: "zhège zěnme mài", en: "How much is this sold for" },
+  { zh: "这个怎么卖？多少钱？", pinyin: "Zhège zěnme mài? Duōshao qián?", en: "How is this sold? How much is it?" },
+
+
+// ==========================================
+// TARGET 3 — REORGANIZED DRILLING
+// ==========================================
+
+// Phase 1: Micro words & small chunks (interleaved, no 6x repeats)
+  { zh: "我", pinyin: "wǒ", en: "I / Me" },
+  { zh: "想", pinyin: "xiǎng", en: "Would like to / Want to" },
+  { zh: "喝", pinyin: "hē", en: "To drink" },
+  { zh: "想喝", pinyin: "xiǎng hē", en: "Want to drink" },
+  { zh: "一", pinyin: "yī", en: "One" },
+  { zh: "杯", pinyin: "bēi", en: "Cup / Glass / Mug" },
+  { zh: "冰", pinyin: "bīng", en: "Ice / Iced" },
+  { zh: "一杯", pinyin: "yī bēi", en: "One cup" },
+  { zh: "美", pinyin: "měi", en: "America / Beautiful" },
+  { zh: "式", pinyin: "shì", en: "Style / Type" },
+  { zh: "美式", pinyin: "Měishì", en: "Americano" },
+  { zh: "咖", pinyin: "kā", en: "First syllable of coffee" },
+  { zh: "啡", pinyin: "fēi", en: "Second syllable of coffee" },
+  { zh: "咖啡", pinyin: "kāfēi", en: "Coffee" },
+  { zh: "冰美式", pinyin: "bīng Měishì", en: "Iced Americano" },
+  { zh: "不想喝", pinyin: "bù xiǎng hē", en: "Don't want to drink" },
+  { zh: "两杯", pinyin: "liǎng bēi", en: "Two cups" },
+  { zh: "热美式", pinyin: "rè Měishì", en: "Hot Americano" },
+  { zh: "冰咖啡", pinyin: "bīng kāfēi", en: "Iced coffee" },
+  { zh: "想吃", pinyin: "xiǎng chī", en: "Want to eat" },
+  { zh: "冰美式", pinyin: "bīng Měishì", en: "Iced Americano" },
+
+// Phase 2: Intermediate & medium chunks (alternating small/medium with slightly larger)
+  { zh: "想喝", pinyin: "xiǎng hē", en: "Want to drink" },
+  { zh: "我想喝", pinyin: "wǒ xiǎng hē", en: "I want to drink" },
+  { zh: "一杯", pinyin: "yī bēi", en: "One cup" },
+  { zh: "一杯冰美式", pinyin: "yī bēi bīng Měishì", en: "One iced Americano" },
+  { zh: "我不想喝", pinyin: "wǒ bù xiǎng hē", en: "I don't want to drink" },
+  { zh: "冰美式咖啡", pinyin: "bīng Měishì kāfēi", en: "Iced Americano coffee" },
+  { zh: "我想喝", pinyin: "wǒ xiǎng hē", en: "I want to drink" },
+  { zh: "喝一杯咖啡", pinyin: "hē yī bēi kāfēi", en: "Drink a cup of coffee" },
+  { zh: "你想喝吗", pinyin: "nǐ xiǎng hē ma", en: "Do you want to drink" },
+  { zh: "两杯冰美式", pinyin: "liǎng bēi bīng Měishì", en: "Two iced Americanos" },
+  { zh: "一杯热美式", pinyin: "yī bēi rè Měishì", en: "One hot Americano" },
+  { zh: "一杯冰美式", pinyin: "yī bēi bīng Měishì", en: "One iced Americano" },
+  { zh: "冰美式咖啡", pinyin: "bīng Měishì kāfēi", en: "Iced Americano coffee" },
+
+// Phase 3: Full sentence & slightly larger chunks (alternating to lock it in)
+  { zh: "我想喝", pinyin: "wǒ xiǎng hē", en: "I want to drink" },
+  { zh: "我想喝一杯冰美式咖啡。", pinyin: "Wǒ xiǎng hē yī bēi bīng Měishì kāfēi.", en: "I would like to drink an iced Americano coffee." },
+  { zh: "一杯冰美式", pinyin: "yī bēi bīng Měishì", en: "One iced Americano" },
+  { zh: "我想喝一杯冰美式咖啡。", pinyin: "Wǒ xiǎng hē yī bēi bīng Měishì kāfēi.", en: "I would like to drink an iced Americano coffee." },
+  { zh: "冰美式咖啡", pinyin: "bīng Měishì kāfēi", en: "Iced Americano coffee" },
+  { zh: "喝一杯咖啡", pinyin: "hē yī bēi kāfēi", en: "Drink a cup of coffee" },
+  { zh: "我想喝一杯冰美式咖啡。", pinyin: "Wǒ xiǎng hē yī bēi bīng Měishì kāfēi.", en: "I would like to drink an iced Americano coffee." },
+  { zh: "两杯冰美式", pinyin: "liǎng bēi bīng Měishì", en: "Two iced Americanos" },
+  { zh: "一杯冰美式", pinyin: "yī bēi bīng Měishì", en: "One iced Americano" },
+  { zh: "我想喝一杯冰美式咖啡。", pinyin: "Wǒ xiǎng hē yī bēi bīng Měishì kāfēi.", en: "I would like to drink an iced Americano coffee." },
+
+      ];
+
+      // Intervalo interno fijo dentro del bloque monolítico (medio segundo = 500ms)
+      const INTRA_BLOCK_GAP_MS = 500;
+
+      // Estado de la aplicación
+      let currentIndex = 0;
+      let isPlayingSequence = false;
+      let isPlayingSingleBlock = false;
+      let playbackToken = 0; // Token de cancelación limpia para secuencias asíncronas
+      let currentBlockCount = 1;
+      let repeatTarget = 1;
+      let gapSeconds = 1;
+      let speechRate = 1.00;
+      let cardScale = 1.0;
+      let isRandom = false;
+      let randomPool = [];
+      let controlsHidden = false;
+      let sequenceTimer = null;
+      let selectedChineseVoice = null;
+      let selectedEnglishVoice = null;
+
+      // Referencias al DOM
+      const cardContent = document.getElementById("card-content");
+      const hanziEl = document.getElementById("hanzi");
+      const pinyinEl = document.getElementById("pinyin");
+      const englishEl = document.getElementById("english");
+      const counterEl = document.getElementById("counter");
+      const playbackBadge = document.getElementById("playback-badge");
+      const audioStatus = document.getElementById("audio-status");
+
+      const speakBtn = document.getElementById("speak-btn");
+      const speakLabel = document.getElementById("speak-label");
+      const playPauseBtn = document.getElementById("play-pause-btn");
+      const playPauseIcon = document.getElementById("play-pause-icon");
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+      const randomBtn = document.getElementById("random-btn");
+      const deleteTrackBtn = document.getElementById("delete-track-btn");
+
+      const repeatSelect = document.getElementById("repeat-select");
+      const gapSelect = document.getElementById("gap-select");
+      const speedDecBtn = document.getElementById("speed-dec-btn");
+      const speedIncBtn = document.getElementById("speed-inc-btn");
+      const speedLabel = document.getElementById("speed-label");
+
+      const sizeDecBtn = document.getElementById("size-dec-btn");
+      const sizeIncBtn = document.getElementById("size-inc-btn");
+      const sizeLabel = document.getElementById("size-label");
+
+      const listBtn = document.getElementById("list-btn");
+      const fullscreenBtn = document.getElementById("fullscreen-btn");
+      const fsIcon = document.getElementById("fs-icon");
+      const toggleUiBtn = document.getElementById("toggle-ui-btn");
+      const eyeIcon = document.getElementById("eye-icon");
+
+      const drawerBackdrop = document.getElementById("drawer-backdrop");
+      const phraseDrawer = document.getElementById("phrase-drawer");
+      const closeDrawerBtn = document.getElementById("close-drawer-btn");
+      const drawerList = document.getElementById("drawer-list");
+      const drawerCount = document.getElementById("drawer-count");
+
+      // Helpers para soportar tanto {zh, pinyin, en} como {hanzi, pinyin, english}
+      function getZh(item) { return item.zh || item.hanzi || ""; }
+      function getEn(item) { return item.en || item.english || ""; }
+
+      // Cargar las mejores voces disponibles en chino mandarín e inglés
+      function loadVoices() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+
+        selectedChineseVoice =
+          voices.find((v) => v.lang === "zh-CN" && v.localService) ||
+          voices.find((v) => v.lang === "zh-CN") ||
+          voices.find((v) => v.lang.toLowerCase().startsWith("zh")) ||
+          null;
+
+        selectedEnglishVoice =
+          voices.find((v) => v.lang === "en-US" && v.localService) ||
+          voices.find((v) => v.lang === "en-US") ||
+          voices.find((v) => v.lang.toLowerCase().startsWith("en")) ||
+          null;
+      }
+
+      if ("speechSynthesis" in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      function showStatusMessage(msg) {
+        audioStatus.textContent = msg;
+        audioStatus.classList.add("visible");
+        clearTimeout(showStatusMessage._timer);
+        showStatusMessage._timer = setTimeout(() => {
+          audioStatus.classList.remove("visible");
+        }, 4000);
+      }
+
+      function updatePlayPauseIcon() {
+        if (isPlayingSequence) {
+          playPauseIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+        } else {
+          playPauseIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+        }
+      }
+
+      function fitHanziSize() {
+        const flashcardEl = document.getElementById("flashcard");
+        if (!flashcardEl || !hanziEl) return;
+
+        // Limpia cualquier ajuste inline previo para que tome su tamaño base con --card-scale
+        hanziEl.style.fontSize = "";
+
+        const baseSize = parseFloat(getComputedStyle(hanziEl).fontSize);
+        const minSize = 24;
+        const maxWidth = flashcardEl.clientWidth - 64; // margen lateral de seguridad
+
+        let currentSize = baseSize;
+        hanziEl.style.fontSize = `${currentSize}px`;
+
+        while (
+          (hanziEl.scrollWidth > maxWidth || flashcardEl.scrollHeight > flashcardEl.clientHeight + 2) &&
+          currentSize > minSize
+        ) {
+          currentSize -= 2;
+          hanziEl.style.fontSize = `${currentSize}px`;
+        }
+      }
+
+      function clearPendingAudio() {
+        playbackToken++;
+        clearTimeout(sequenceTimer);
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        speakBtn.classList.remove("speaking");
+        speakLabel.textContent = "Escuchar bloque";
+      }
+
+      function stopSequence() {
+        isPlayingSequence = false;
+        isPlayingSingleBlock = false;
+        currentBlockCount = 1;
+        clearPendingAudio();
+        playbackBadge.classList.remove("visible");
+        updatePlayPauseIcon();
+      }
+
+      // Obtiene el siguiente índice respetando el modo Random sin repetir hasta completar ciclo
+      function getNextTrackIndex(step = 1) {
+        if (!isRandom || step < 0) {
+          return (currentIndex + step + phrases.length) % phrases.length;
+        }
+        if (phrases.length <= 1) return 0;
+
+        if (randomPool.length === 0) {
+          randomPool = phrases
+            .map((_, idx) => idx)
+            .filter((idx) => idx !== currentIndex);
+          for (let i = randomPool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [randomPool[i], randomPool[j]] = [randomPool[j], randomPool[i]];
+          }
+        }
+        return randomPool.pop();
+      }
+
+      // Limpia barras diagonales en el inglés para que el sintetizador lo lea fluido (ej. "I'm sorry / Excuse me" -> "I'm sorry, Excuse me")
+      function sanitizeEnglishForSpeech(text) {
+        return text.replace(/\s*\/\s*/g, ", ");
+      }
+
+      // Pronuncia una locución individual en el idioma indicado
+      function speakUtterance(text, lang, token, onDone) {
+        if (token !== playbackToken) return;
+        if (!("speechSynthesis" in window)) {
+          showStatusMessage("Tu navegador no soporta síntesis de voz nativa.");
+          stopSequence();
+          return;
+        }
+
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        utterance.rate = speechRate;
+        utterance.pitch = 1.0;
+
+        if (lang === "zh-CN" && selectedChineseVoice) {
+          utterance.voice = selectedChineseVoice;
+        } else if (lang === "en-US" && selectedEnglishVoice) {
+          utterance.voice = selectedEnglishVoice;
+        }
+
+        utterance.onend = () => {
+          if (token === playbackToken && onDone) onDone();
+        };
+
+        utterance.onerror = (event) => {
+          if (token !== playbackToken) return;
+          if (event.error !== "interrupted" && event.error !== "canceled") {
+            showStatusMessage(`No se encontró voz (${lang}) instalada en tu sistema.`);
+            stopSequence();
+          }
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }
+
+      /**
+       * Ejecuta UN BLOQUE MONOLÍTICO E INALTERABLE:
+       * 1) Chino (1x)
+       * 2) Pausa fija de 0.5s
+       * 3) Inglés (1x)
+       * 4) Pausa fija de 0.5s
+       * 5) Chino (1x)
+       * 6) Pausa fija de 0.5s
+       * 7) Chino (1x)
+       */
+      function playMonolithicBlock(token, prefixLabel, onBlockComplete) {
+        const item = phrases[currentIndex];
+        const zhText = getZh(item);
+        const enText = sanitizeEnglishForSpeech(getEn(item));
+
+        const steps = [
+          { text: zhText, lang: "zh-CN", stepDesc: "Chino (1/3)" },
+          { text: enText, lang: "en-US", stepDesc: "Inglés" },
+          { text: zhText, lang: "zh-CN", stepDesc: "Chino (2/3)" },
+          { text: zhText, lang: "zh-CN", stepDesc: "Chino (3/3)" }
+        ];
+
+        speakBtn.classList.add("speaking");
+        speakLabel.textContent = "Reproduciendo...";
+
+        function runStep(stepIdx) {
+          if (token !== playbackToken) return;
+
+          const currentStep = steps[stepIdx];
+          playbackBadge.textContent = `${prefixLabel} · ${currentStep.stepDesc}`;
+          playbackBadge.classList.add("visible");
+
+          speakUtterance(currentStep.text, currentStep.lang, token, () => {
+            if (token !== playbackToken) return;
+
+            if (stepIdx < steps.length - 1) {
+              // Pausa interna fija de 0.5s dentro del bloque monolítico
+              sequenceTimer = setTimeout(() => {
+                runStep(stepIdx + 1);
+              }, INTRA_BLOCK_GAP_MS);
+            } else {
+              // Bloque monolítico terminado
+              speakBtn.classList.remove("speaking");
+              speakLabel.textContent = "Escuchar bloque";
+              if (onBlockComplete) onBlockComplete();
+            }
+          });
+        }
+
+        runStep(0);
+      }
+
+      // Ciclo continuo de bloques: controla las repeticiones (1-6) y pausas externas (1s-6s) entre bloques
+      function runSequenceStep() {
+        if (!isPlayingSequence) return;
+        const token = playbackToken;
+        const blockLabel = `Bloque ${currentBlockCount} / ${repeatTarget}`;
+
+        playMonolithicBlock(token, blockLabel, () => {
+          if (!isPlayingSequence || token !== playbackToken) return;
+
+          if (currentBlockCount < repeatTarget) {
+            // Pausa externa controlada por el usuario antes de repetir el bloque
+            playbackBadge.textContent = `Pausa ${gapSeconds}s (siguiente bloque)...`;
+            sequenceTimer = setTimeout(() => {
+              if (!isPlayingSequence || token !== playbackToken) return;
+              currentBlockCount++;
+              runSequenceStep();
+            }, gapSeconds * 1000);
+          } else {
+            // Pausa externa controlada por el usuario antes de pasar a la siguiente pista
+            playbackBadge.textContent = `Pausa ${gapSeconds}s (siguiente pista)...`;
+            sequenceTimer = setTimeout(() => {
+              if (!isPlayingSequence || token !== playbackToken) return;
+              currentBlockCount = 1;
+              const nextIdx = getNextTrackIndex(1);
+              renderCard(nextIdx, true, () => {
+                if (isPlayingSequence && token === playbackToken) {
+                  runSequenceStep();
+                }
+              });
+            }, gapSeconds * 1000);
+          }
+        });
+      }
+
+      // Renderiza tarjeta en pantalla
+      function renderCard(newIndex, animate = true, afterRenderCallback = null) {
+        currentIndex = (newIndex + phrases.length) % phrases.length;
+        const item = phrases[currentIndex];
+
+        const applyContent = () => {
+          hanziEl.textContent = getZh(item);          
+          pinyinEl.textContent = item.pinyin;
+          englishEl.textContent = getEn(item);
+          counterEl.textContent = `${currentIndex + 1} / ${phrases.length}`;
+          highlightDrawerItem();
+          cardContent.classList.remove("fade-out");
+          if (afterRenderCallback) afterRenderCallback();
+        };
+
+        if (!animate) {
+          applyContent();
+          return;
+        }
+
+        cardContent.classList.add("fade-out");
+        setTimeout(applyContent, 160);
+      }
+
+      // Cambiar de pista manualmente (mantiene reproducción continua si estaba activa)
+      function jumpToTrack(targetIndex) {
+        const wasPlaying = isPlayingSequence;
+        isPlayingSingleBlock = false;
+        clearPendingAudio();
+        currentBlockCount = 1;
+
+        renderCard(targetIndex, true, () => {
+          if (wasPlaying) {
+            isPlayingSequence = true;
+            updatePlayPauseIcon();
+            runSequenceStep();
+          } else {
+            playbackBadge.classList.remove("visible");
+          }
+        });
+      }
+
+      // Eliminar dinámicamente el track que se está mostrando/reproduciendo
+      function removeCurrentTrack() {
+        if (phrases.length <= 1) {
+          showStatusMessage("No puedes quitar la última frase de la lista.");
+          return;
+        }
+
+        const wasPlaying = isPlayingSequence;
+        isPlayingSingleBlock = false;
+        clearPendingAudio();
+        currentBlockCount = 1;
+
+        phrases.splice(currentIndex, 1);
+
+        // Reajustar el pool aleatorio para que los índices sigan siendo válidos
+        if (isRandom) {
+          randomPool = randomPool
+            .filter((idx) => idx !== currentIndex)
+            .map((idx) => (idx > currentIndex ? idx - 1 : idx));
+        }
+
+        if (currentIndex >= phrases.length) {
+          currentIndex = 0;
+        }
+
+        const nextTarget = isRandom ? getNextTrackIndex(1) : currentIndex;
+
+        buildDrawerList();
+        renderCard(nextTarget, true, () => {
+          if (wasPlaying) {
+            isPlayingSequence = true;
+            updatePlayPauseIcon();
+            runSequenceStep();
+          } else {
+            playbackBadge.classList.remove("visible");
+          }
+        });
+      }
+
+      deleteTrackBtn.addEventListener("click", removeCurrentTrack);
+
+      // Play / Pausa principal (reproducción continua pista tras pista)
+      playPauseBtn.addEventListener("click", () => {
+        if (isPlayingSequence) {
+          stopSequence();
+        } else {
+          clearPendingAudio();
+          isPlayingSingleBlock = false;
+          isPlayingSequence = true;
+          currentBlockCount = 1;
+          updatePlayPauseIcon();
+          runSequenceStep();
+        }
+      });
+
+      // Botón individual "Escuchar bloque" (reproduce 1 bloque monolítico y se detiene)
+      speakBtn.addEventListener("click", () => {
+        if (isPlayingSequence) {
+          stopSequence();
+        } else {
+          clearPendingAudio();
+        }
+
+        isPlayingSingleBlock = true;
+        const token = playbackToken;
+
+        playMonolithicBlock(token, "Bloque único", () => {
+          if (token === playbackToken) {
+            isPlayingSingleBlock = false;
+            playbackBadge.classList.remove("visible");
+          }
+        });
+      });
+
+      // Anterior y Siguiente
+      prevBtn.addEventListener("click", () => jumpToTrack(getNextTrackIndex(-1)));
+      nextBtn.addEventListener("click", () => jumpToTrack(getNextTrackIndex(1)));
+
+      // Dropdown de repeticiones de bloque (1 a 6)
+      repeatSelect.addEventListener("change", (e) => {
+        repeatTarget = parseInt(e.target.value, 10);
+        if (currentBlockCount > repeatTarget) currentBlockCount = repeatTarget;
+      });
+
+      // Dropdown de pausa externa entre bloques (1s a 6s)
+      gapSelect.addEventListener("change", (e) => {
+        gapSeconds = parseInt(e.target.value, 10);
+      });
+
+      // Velocidad de 0.50x a 1.50x en pasos de 0.05
+      function updateSpeed(delta) {
+        speechRate = Math.min(1.50, Math.max(0.50, Math.round((speechRate + delta) * 100) / 100));
+        speedLabel.textContent = `${speechRate.toFixed(2)}x`;
+      }
+      speedDecBtn.addEventListener("click", () => updateSpeed(-0.05));
+      speedIncBtn.addEventListener("click", () => updateSpeed(0.05));
+
+      // Tamaño del rectángulo central (- / +)
+      function updateCardScale(delta) {
+        cardScale = Math.min(1.35, Math.max(0.75, Math.round((cardScale + delta) * 100) / 100));
+        document.documentElement.style.setProperty("--card-scale", cardScale);
+        sizeLabel.textContent = `${Math.round(cardScale * 100)}%`;
+        fitHanziSize(); // <-- aquí queda garantizado el orden
+      }
+      sizeDecBtn.addEventListener("click", () => updateCardScale(-0.05));
+      sizeIncBtn.addEventListener("click", () => updateCardScale(0.05));
+
+      // Modo Random
+      randomBtn.addEventListener("click", () => {
+        isRandom = !isRandom;
+        randomPool = [];
+        randomBtn.classList.toggle("active-toggle", isRandom);
+      });
+
+      // Pantalla completa (Superior derecha)
+      fullscreenBtn.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        if (document.fullscreenElement) {
+          fsIcon.innerHTML = '<polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line>';
+        } else {
+          fsIcon.innerHTML = '<polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>';
+        }
+      });
+
+      // Toggle Ver / Ocultar controles (Derecha central)
+      toggleUiBtn.addEventListener("click", () => {
+        controlsHidden = !controlsHidden;
+        document.body.classList.toggle("controls-hidden", controlsHidden);
+        toggleUiBtn.classList.toggle("active", controlsHidden);
+        if (controlsHidden) {
+          eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+        } else {
+          eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+        }
+      });
+
+      // Drawer con la lista completa de frases
+      function buildDrawerList() {
+        drawerCount.textContent = phrases.length;
+        drawerList.innerHTML = "";
+        phrases.forEach((item, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "drawer-item";
+          btn.dataset.index = index;
+          btn.innerHTML = `
+            <span class="drawer-num">${index + 1}.</span>
+            <div class="drawer-texts">
+              <div class="drawer-zh">${getZh(item)}</div>
+              <div class="drawer-sub"><span>${item.pinyin}</span> · ${getEn(item)}</div>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            closeDrawer();
+            jumpToTrack(index);
+            if (!isPlayingSequence) {
+              speakBtn.click();
+            }
+          });
+          drawerList.appendChild(btn);
+        });
+      }
+
+      function highlightDrawerItem() {
+        const items = drawerList.querySelectorAll(".drawer-item");
+        items.forEach((el, idx) => {
+          el.classList.toggle("active", idx === currentIndex);
+        });
+      }
+
+      function openDrawer() {
+        phraseDrawer.classList.add("open");
+        drawerBackdrop.classList.add("open");
+      }
+
+      function closeDrawer() {
+        phraseDrawer.classList.remove("open");
+        drawerBackdrop.classList.remove("open");
+      }
+
+      listBtn.addEventListener("click", openDrawer);
+      closeDrawerBtn.addEventListener("click", closeDrawer);
+      drawerBackdrop.addEventListener("click", closeDrawer);
+      window.addEventListener("resize", fitHanziSize);
+      sizeDecBtn.addEventListener("click", fitHanziSize);
+      sizeIncBtn.addEventListener("click", fitHanziSize);
+
+      // Atajos de teclado
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "SELECT") return;
+        if (e.key === "ArrowLeft") {
+          jumpToTrack(getNextTrackIndex(-1));
+        } else if (e.key === "ArrowRight") {
+          jumpToTrack(getNextTrackIndex(1));
+        } else if (e.key === " ") {
+          e.preventDefault();
+          playPauseBtn.click();
+        } else if (e.key.toLowerCase() === "r") {
+          speakBtn.click();
+        } else if (e.key === "Delete") {
+          removeCurrentTrack();
+        } else if (e.key === "Escape") {
+          closeDrawer();
+        }
+      });
+
+      // Inicializar aplicación con la primera frase real del arreglo
+      buildDrawerList();
+      renderCard(0, false);
+    })();
+  </script>
+</body>
+</html>
